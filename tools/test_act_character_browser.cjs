@@ -126,6 +126,134 @@ async function legacyProfile(page){
  assert.equal(await page.evaluate(()=>window.shadowTest.state().run.character),108);
 }
 
+async function runModeSelection(page){
+ const dialog=page.locator('#modal');
+ const noRelics=dialog.getByRole('radio',{name:'No relics',exact:true});
+ const withRelics=dialog.getByRole('radio',{name:'With relics',exact:true});
+ const slot=n=>dialog.locator(`[data-do="new-slot"][data-slot="${n}"]`);
+ const run=()=>page.evaluate(()=>window.shadowTest.state().run);
+ async function startSetup(){
+  await openRoster(page);
+  await page.locator('.roster .portrait[data-character="0"]').click();
+  await button(page,'new').click();
+  assert.ok(await noRelics.isChecked());
+ }
+ async function verifyRun(cardsOnly){
+  await button(page,'act-starter').first().waitFor();
+  const saved=await run();
+  assert.equal(Boolean(saved.cards_only),cardsOnly);
+  assert.equal(saved.artifacts.length===0,cardsOnly);
+  assert.equal(saved.challenge_level,0);
+  return saved;
+ }
+ const menu=()=>button(page,'title').click();
+
+ await startSetup();
+ await slot(1).click();
+ const first=await verifyRun(true);
+ await menu();
+
+ await startSetup();
+ await withRelics.check();
+ await slot(2).click();
+ const standard=await verifyRun(false);
+ await menu();
+
+ await startSetup();
+ await slot(2).click();
+ await textHas(dialog.locator('h2'),/Replace saved run in Slot 2\?/);
+ assert.ok(await noRelics.isChecked());
+ await dialog.getByRole('button',{name:'Cancel',exact:true}).click();
+ await menu();
+ await page.reload();
+ await page.waitForFunction(()=>!!window.shadowTest,{},{timeout:120000});
+ await selectSavedRun(page,2);
+ assert.equal((await verifyRun(false)).pack_seed,standard.pack_seed);
+ await menu();
+
+ await startSetup();
+ await slot(2).click();
+ assert.ok(await noRelics.isChecked());
+ await button(page,'confirm-new').click();
+ assert.notEqual((await verifyRun(true)).pack_seed,standard.pack_seed);
+ await menu();
+
+ await startSetup();
+ await slot(2).click();
+ await withRelics.check();
+ await button(page,'confirm-new').click();
+ await verifyRun(false);
+ await menu();
+ await selectSavedRun(page,1);
+ assert.equal((await verifyRun(true)).pack_seed,first.pack_seed);
+
+ await menu();
+ await selectSavedRun(page,2);
+ const beforeRestart=await verifyRun(false);
+ await button(page,'act-starter').first().click();
+ await page.locator('.pack-close').click();
+ async function holdRestart(){
+  await page.keyboard.down('r');
+  try{await page.locator('#modal[open]').getByRole('heading',{name:'Restart this run?'}).waitFor()}
+  finally{await page.keyboard.up('r')}
+  assert.ok(await noRelics.isChecked());
+ }
+ await holdRestart();
+ await dialog.getByRole('button',{name:'Cancel',exact:true}).click();
+ await page.locator('#modal[open]').waitFor({state:'hidden'});
+ assert.equal((await run()).pack_seed,beforeRestart.pack_seed);
+ assert.equal((await run()).stage,'draft');
+ await holdRestart();
+ await button(page,'confirm-restart').click();
+ assert.notEqual((await verifyRun(true)).pack_seed,beforeRestart.pack_seed);
+
+ await page.evaluate(async()=>{
+  for(const code of ['heartofthecards','alteregos','reliclessforall'])await window.shadowTest.command('cheat',code);
+ });
+ await menu();
+ await openRoster(page);
+ for(const id of [37,38]){
+  await page.locator(`.roster .portrait[data-character="${id}"]`).click();
+  await button(page,'new').click();
+  assert.ok(await noRelics.isDisabled());
+  assert.ok(await withRelics.isChecked());
+  await dialog.getByRole('button',{name:'Close',exact:true}).click();
+  await page.locator('[data-do="choose-variant"][data-variant="1"]').click();
+  await button(page,'new').click();
+  assert.ok(await noRelics.isDisabled());
+  assert.ok(await withRelics.isChecked());
+  await dialog.getByRole('button',{name:'Close',exact:true}).click();
+ }
+
+ await page.locator('.roster .portrait[data-character="0"]').click();
+ await button(page,'levels').click();
+ await dialog.locator('[data-level="-1"]').click();
+ await button(page,'new').click();
+ assert.ok(await dialog.getByRole('radio',{name:'Expanded booster selection'}).isChecked());
+ await dialog.getByRole('radio',{name:'Standard rewards'}).check();
+ await slot(3).click();
+ await button(page,'act-starter').first().waitFor();
+ const levelMinusOne=await run();
+ assert.equal(levelMinusOne.challenge_level,-1);
+ assert.equal(Boolean(levelMinusOne.cards_only),false);
+ assert.equal(levelMinusOne.artifacts.length,0);
+
+ // Stage a completed relic run so the real next-level button is available without playing 27 duels here.
+ await page.evaluate(async completed=>{
+  const game=window.shadowTest;
+  await game.command('cheat','touchgrass');
+  game.state().run={...completed,stage:'complete',round:9,final_loop:true};
+  game.go('ending');
+ },beforeRestart);
+ await button(page,'next-level-run').click();
+ assert.ok(await noRelics.isChecked());
+ await slot(3).click();
+ await button(page,'confirm-new').click();
+ await button(page,'act-starter').first().waitFor();
+ assert.equal((await run()).challenge_level,1);
+ assert.equal((await run()).cards_only,true);
+}
+
 async function returnEncounter(page,act,resume){
  const roman=act===2?'II':'III',name=`Mako Tsunami (Act ${roman})`;
  await selectSavedRun(page);
@@ -195,7 +323,7 @@ async function victoryReceipt(page){
    try{
     const url=`http://127.0.0.1:${server.address().port}/`;
     for(const [name,fixture,run] of [
-     ['fresh roster',null,freshRoster],['legacy profile','legacy-profile',legacyProfile],
+     ['fresh roster',null,freshRoster],['run mode selection',null,runModeSelection],['legacy profile','legacy-profile',legacyProfile],
      ['Act II routes and duel','act-2-mako',page=>returnEncounter(page,2,false)],
      ['Act III in-flight duel','act-3-mako-resume',page=>returnEncounter(page,3,true)],
      ['Act II receipt and transition','act-2-receipt',victoryReceipt],

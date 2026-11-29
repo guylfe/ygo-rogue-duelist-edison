@@ -4099,8 +4099,10 @@ html.performance-mode .shop-product.shop-deck::before,html.compatibility-mode .s
 .starter-pack-option{display:grid;grid-template-rows:1fr auto;gap:4px;min-width:0}
 .starter-pack-option>.act-pack-choice{touch-action:pan-y}
 .starter-pack-option>[data-do=act-starter-preview]{min-height:44px}
-.run-mode{display:flex;flex-wrap:wrap;gap:4px 16px;margin:4px 0;padding:4px 10px}
-.run-mode label{display:flex;align-items:center;gap:5px;min-height:40px;cursor:pointer}
+.run-mode{display:flex;flex-wrap:wrap;gap:4px 8px;margin:4px 0;padding:4px 10px}
+.run-mode label{display:flex;align-items:center;gap:6px;min-height:40px;padding:0 10px;border:1px solid transparent;border-radius:6px;cursor:pointer}
+.run-mode label:has(input:checked){border-color:#c9a566;background:#c9a56626;font-weight:700}
+.run-mode label:has(input:disabled){opacity:.65;cursor:default}
 .run-mode p{flex-basis:100%;margin:0 0 4px;font-size:12px}
 .shop-compact.cards-only-shop .shop-reference-buttons{grid-template-columns:1fr}
 .shop-compact .packs .shop-pack-source{font-size:clamp(9px,1.2vw,12px);line-height:1.05;text-align:center;color:#f3e3ac}

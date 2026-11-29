@@ -110,6 +110,10 @@ def verify_run():
     rejected('act-starter', key, 'starting offer')
     restarted = dispatch('restart-run')['run']
     assert restarted['cards_only'] and restarted['challenge_level'] == 6 and restarted['pack_seed'] != start['pack_seed']
+    relic_run = dispatch('restart-run', False)['run']
+    assert not relic_run.get('cards_only') and relic_run['challenge_level'] == 6
+    restarted = dispatch('restart-run', True)['run']
+    assert restarted['cards_only'] and restarted['challenge_level'] == 6 and restarted['pack_seed'] != relic_run['pack_seed']
     dispatch('act-starter', next(iter(restarted['starter_offer'])))
     run = mobile_backend.run
     win(run)

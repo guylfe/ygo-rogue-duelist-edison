@@ -137,8 +137,9 @@ def dispatch(raw):
   # only until the first duel of the run has ended.
   if not restartable(run):raise ValueError('The run can only be restarted before the end of its first duel.')
   slot=storage.active_slot()
+  cards_only=value if isinstance(value,bool) else run.get('cards_only',False)
   candidate=g.new_run(int(run['character']),level=int(run.get('challenge_level',0)),variant=int(run.get('variant',0)),
-                      act_campaign=acts.active(run),cards_only=run.get('cards_only',False));candidate['_save_slot']=slot
+                      act_campaign=acts.active(run),cards_only=cards_only);candidate['_save_slot']=slot
   # The character's saved card marks (Character settings) start every new run.
   if storage.saved_marks(candidate['character']):candidate['card_marks']=storage.saved_marks(candidate['character'])
   g.save(candidate);storage.record_run_start(candidate);storage.select_slot(slot);run=candidate

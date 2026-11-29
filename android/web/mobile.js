@@ -671,7 +671,7 @@ let viewportFrame=0,viewportSettle=0;function settleViewport(){cancelAnimationFr
 
 window.screen.orientation?.addEventListener('change',settleViewport);window.addEventListener('orientationchange',settleViewport);window.addEventListener('pageshow',settleViewport);sizeModalViewport();
 
-function dialog(title,body,showClose=true){juice.stopRewardText();if(desktopToken&&tagUI)desktopRPC('native-visible',false).catch(console.error);inspectParent=null;removeActions();modal.innerHTML=`<div class="modal-head">${title?`<h2>${esc(title)}</h2>`:''}${!showClose||tagUI?.isCollector&&title==='Surrender this duel?'?'':btn('Close','close')}</div>${body}`;modal.classList.toggle('card-inspect-modal',!!modal.querySelector('.inspect'));modal.classList.toggle('char-marks-modal',!!modal.querySelector('.char-marks-editor'));cardNavAttach();sizeModalViewport();if(modal.open)modalBlocking();if(!modal.open)modal.showModal();syncModalChain();syncInspectionPause()}
+function dialog(title,body,showClose=true){juice.stopRewardText();if(desktopToken&&tagUI)desktopRPC('native-visible',false).catch(console.error);inspectParent=null;removeActions();modal.innerHTML=`<div class="modal-head">${title?`<h2>${esc(title)}</h2>`:''}${!showClose||tagUI?.isCollector&&title==='Surrender this duel?'?'':btn(typeof showClose==='string'?showClose:'Close','close')}</div>${body}`;modal.classList.toggle('card-inspect-modal',!!modal.querySelector('.inspect'));modal.classList.toggle('char-marks-modal',!!modal.querySelector('.char-marks-editor'));cardNavAttach();sizeModalViewport();if(modal.open)modalBlocking();if(!modal.open)modal.showModal();syncModalChain();syncInspectionPause()}
 
 function cardBadges(c){const t=c.data.type,key=t&2?'spell':t&4?'trap':t&0x2000?'synchro':t&64?'fusion':t&128?'ritual':t&16?'normal':'effect';const icon=(name)=>`<img class="pixel-badge" alt="" src="assets/icons/pixel/${name}.png">`;return `${typeIcon(c)}${icon('type-'+key)}${esc(c.type)} · ${esc(c.race)} ${c.attribute?'· '+icon('attribute-'+c.attribute.toLowerCase())+esc(c.attribute):''}`}
 
@@ -1051,17 +1051,28 @@ function renderCharacters(){
 
 }
 
-function showRunSlots(newRun=false,title=newRun?'Choose a save slot':'Resume a saved run',cardsOnly=false){
- const duelist=content.characters[selected],supported=!(duelist?.copycat||duelist?.engine_deck);
- const mode=newRun?`<fieldset class="run-mode"><legend>Run mode</legend>
-  <label><input type="radio" name="run-mode" value="standard" ${cardsOnly&&supported?'':'checked'}> Standard</label>
-  <label><input type="radio" name="run-mode" value="cards" aria-describedby="run-mode-description" ${cardsOnly&&supported?'checked':''} ${supported?'':'disabled'}> Singles &amp; packs</label>
-  <p id="run-mode-description">${supported?'Build with singles and a wider selection of boosters. No starting, shop or boss reward relics.':'Choose a duelist who builds their deck from singles and boosters to use this mode.'}</p></fieldset>`:'';
+function runModePicker(characterId,variant,level,cardsOnly=true,actCampaign=true){
+ const base=content.characters[characterId],duelist=variant?{...base,...base.alternate}:base;
+ const supported=actCampaign&&!duelist.copycat&&!duelist.engine_deck&&!duelist.randomized;
+ const noRelics=cardsOnly&&supported,levelDisablesRelics=level===-1;
+ const cardsLabel=levelDisablesRelics?'Expanded booster selection':'No relics';
+ const standardLabel=levelDisablesRelics?'Standard rewards':'With relics';
+ const description=!actCampaign?'This older run uses its original campaign rules.':!supported?'This loadout uses its standard rewards.':levelDisablesRelics?'Challenge Level −1 disables relics in either mode.':'No relics removes starting, shop and boss reward relics and adds more boosters to choose from.';
+ return `<fieldset class="run-mode" aria-describedby="run-mode-description"><legend>Run mode</legend>
+  <label><input type="radio" name="run-mode" value="cards" ${noRelics?'checked':''} ${supported?'':'disabled'}> ${cardsLabel}</label>
+  <label><input type="radio" name="run-mode" value="standard" ${noRelics?'':'checked'}> ${standardLabel}</label>
+  <p id="run-mode-description">${description}</p></fieldset>`;
+}
+
+function newRunModePicker(cardsOnly=true){return runModePicker(selected,selectedVariants[selected]||0,selectedLevels[selected]||0,cardsOnly)}
+function chosenCardsOnly(){return modal.querySelector('[name="run-mode"]:checked')?.value==='cards'}
+
+function showRunSlots(newRun=false,title=newRun?'Choose a save slot':'Resume a saved run'){
  const slots=state.slots.map(s=>{
   const r=s.run,c=r?content.characters[r.character]:null;
-  return `<button class="save-slot" data-do="${newRun?'new-slot':'load-slot'}" data-slot="${s.slot}" ${!newRun&&!r?'disabled':''}><span class="slot-number">Slot ${s.slot}${c?' · '+esc(c.name):''}</span><span class="slot-portrait">${c?`<img src="assets/${c.sprite}" alt="${esc(c.name)}">`:''}</span><span class="slot-detail">${r?`Loop ${(r.loop||0)+1} · Duel ${Math.min(9,(r.round||0)+1)}/9<br>${Number(r.lp||0).toLocaleString()} LP${r.cards_only?'<br>Singles &amp; packs':''}<br><small>Last played: ${esc(lastPlayed(r.last_played_at))}</small>`:'Empty'}</span><b class="slot-action">${newRun?(r?'Replace this run':'Start here'):(r?'Resume':'Empty')}</b></button>`;
+  return `<button class="save-slot" data-do="${newRun?'new-slot':'load-slot'}" data-slot="${s.slot}" ${!newRun&&!r?'disabled':''}><span class="slot-number">Slot ${s.slot}${c?' · '+esc(c.name):''}</span><span class="slot-portrait">${c?`<img src="assets/${c.sprite}" alt="${esc(c.name)}">`:''}</span><span class="slot-detail">${r?`Loop ${(r.loop||0)+1} · Duel ${Math.min(9,(r.round||0)+1)}/9<br>${Number(r.lp||0).toLocaleString()} LP<br>${r.cards_only||r.challenge_level===-1?'No relics':'With relics'}<br><small>Last played: ${esc(lastPlayed(r.last_played_at))}</small>`:'Empty'}</span><b class="slot-action">${newRun?(r?'Replace this run':'Start here'):(r?'Resume':'Empty')}</b></button>`;
  });
- dialog(title,mode+`<div class="save-slot-grid">${slots.join('')}</div>`);
+ dialog(title,(newRun?newRunModePicker():'')+`<div class="save-slot-grid">${slots.join('')}</div>`);
 }
 
 async function newRun(){showRunSlots(true)}
@@ -1071,16 +1082,21 @@ let startingRun=false;
 async function beginNew(slot,replace=false,cardsOnly=false){if(startingRun)return;startingRun=true;modal.querySelectorAll('.save-slot,[data-do="confirm-new"]').forEach(b=>b.disabled=true);try{shopSelection.clear();const start=()=>command('new',{character:selected,level:selectedLevels[selected]||0,variant:selectedVariants[selected]||0,slot,replace,cards_only:cardsOnly});if(content.characters[selected]?.alternate?.randomized&&(selectedVariants[selected]||0)===1){await hatLoading(async()=>{await start();await drawRandomCards(state.run.pool)},{title:'RANDOMIZING CARDS',minimum:1200});skipHatOnce=true}else await start()}catch(error){modal.querySelectorAll('.save-slot,[data-do="confirm-new"]').forEach(b=>b.disabled=false);throw error}finally{startingRun=false}modal.close();if(state.run.stage==='starter')go('starter');else if(fixedDeck(state.run,character()))go('routes');else await characterEntrance(app.querySelector('.duelist-hero>img'),()=>{go('draft');if(state.run.packs.length)openDraftPack(0,false);else showStartingDeck()})}
 // Hidden restart for keyboards (user, 2026-11-15): hold R for 3 seconds to start the run again with the same duelist,
 // variant and level. Only until the first duel ends (first loop, no duel won or lost); the backend checks it too.
-function canRestartRun(){const r=state?.run;return !!r&&!tagUI&&!lesson&&!r.loop&&(r.act||1)===1&&!(r.round>0)&&!['gameover','complete'].includes(r.stage)&&!r.secret_challenge&&['draft','routes','duel'].includes(screen)}
+function canRestartRun(){const r=state?.run;return !!r&&!tagUI&&!lesson&&r.history_mode!=='tag'&&!r.loop&&(r.act||1)===1&&!(r.round>0)&&!['gameover','complete'].includes(r.stage)&&!r.secret_challenge&&['draft','routes','duel'].includes(screen)}
 let restartHold=null;const stopRestartHold=()=>{clearTimeout(restartHold);restartHold=null};
-document.addEventListener('keydown',e=>{if(e.code!=='KeyR'||e.repeat||e.ctrlKey||e.metaKey||e.altKey||restartHold||e.target?.closest?.('input,textarea,select,[contenteditable]')||!canRestartRun())return;restartHold=setTimeout(()=>{restartHold=null;if(canRestartRun())void restartRun().catch(error=>toast(error.message))},3000)});
+document.addEventListener('keydown',e=>{if(e.code!=='KeyR'||e.repeat||e.ctrlKey||e.metaKey||e.altKey||restartHold||startingRun||document.querySelector('dialog[open]')||e.target?.closest?.('input,textarea,select,[contenteditable]')||!canRestartRun())return;restartHold=setTimeout(()=>{restartHold=null;if(canRestartRun()&&!startingRun&&!document.querySelector('dialog[open]'))showRestartRun()},3000)});
 document.addEventListener('keyup',e=>{if(e.code==='KeyR')stopRestartHold()});
 addEventListener('blur',stopRestartHold);
-async function restartRun(){
- if(startingRun)return;startingRun=true;
+function showRestartRun(){
+ const r=state.run;
+ dialog('Restart this run?',runModePicker(r.character,r.variant||0,r.challenge_level??0,true,Boolean(r.act))+
+  btn('Restart run','confirm-restart','','primary'),'Cancel');
+}
+async function restartRun(cardsOnly){
+ if(startingRun||!canRestartRun())return;startingRun=true;
  try{
   clearTimeout(aiTimer);if(engine){engine.destroy();engine=null;snapshot=null}busy=false;if(modal.open)modal.close();shopSelection.clear();
-  const r=state.run;selected=r.character;const start=()=>command('restart-run');
+  const r=state.run;selected=r.character;const start=()=>command('restart-run',cardsOnly);
   if(content.characters[r.character]?.alternate?.randomized&&(r.variant||0)===1){await hatLoading(async()=>{await start();await drawRandomCards(state.run.pool)},{title:'RANDOMIZING CARDS',minimum:1200});skipHatOnce=true}else await start();
  }finally{startingRun=false}
  toast('Run restarted.');
@@ -2751,18 +2767,20 @@ if(a==='defeated-collector-deck'){showDefeatedCollector(+el.dataset.index);retur
  if(a==='watch-replay'){if(el.dataset.replay)await watchReplay(el.dataset.replay);return}if(a==='history-view'){historyView=el.dataset.view==='records'?'records':'runs';renderRunHistory();return}if(a==='collection-kind'){collectionKind=el.dataset.kind;collectionPage=0;renderCollection();return}if(a==='stats-kind'){statsKind=el.dataset.kind;renderStats();return}if(a==='collection-search'){collectionQuery=document.querySelector('#collection-search').value;collectionPage=0;renderCollection();return}if(a==='collection-prev'||a==='collection-next'){collectionPage+=a==='collection-next'?1:-1;renderCollection();return}if(a==='collection-item'){const id=el.dataset.id;if(id.startsWith('deck:')){const d=content.preconstructedDecks.find(x=>x.id===id.slice(5));dialog(d.name,`<p>${d.cards.length} cards · Released ${esc(d.date)}</p><div class="cardgrid">${d.cards.map(cid=>cardButton(cid,`data-inspect="${cid}"`)).join('')}</div>`)}else if(collectionKind==='packs'){inspectPack(id)}else dialog('',relicInfoMarkup(id));return}if(a==='stats-relic'){const id=el.dataset.relic;if(content.artifacts[id])dialog('',relicInfoMarkup(id));return}
 
  if(a==='new')return newRun();
- if(a==='next-level-run'){selected=state.run.character;selectedLevels[selected]=+el.dataset.level;selectedVariants[selected]=state.run.variant||0;showRunSlots(true,`Start a new run on Level ${el.dataset.level}?`,state.run.cards_only);return}
+ if(a==='next-level-run'){selected=state.run.character;selectedLevels[selected]=+el.dataset.level;selectedVariants[selected]=state.run.variant||0;showRunSlots(true,`Start a new run on Level ${el.dataset.level}?`);return}
 
  if(a==='new-slot'){
-  const slot=Number(el.dataset.slot),cardsOnly=modal.querySelector('[name="run-mode"]:checked')?.value==='cards';
+  const slot=Number(el.dataset.slot),cardsOnly=chosenCardsOnly();
   if(state.slots.find(s=>s.slot===slot)?.occupied){
-   dialog('Replace saved run?',`<p>Replace the run in slot ${slot}? Your other slots will be kept.</p>${cardsOnly?'<p>Singles &amp; packs</p>':''}${btn('Replace this run','confirm-new',`data-slot="${slot}" data-cards-only="${cardsOnly}"`,'primary')}`);
+   dialog(`Replace saved run in Slot ${slot}?`,newRunModePicker(cardsOnly)+
+    btn('Replace this run','confirm-new',`data-slot="${slot}"`,'primary'),'Cancel');
    return;
   }
   return beginNew(slot,false,cardsOnly);
  }
 
- if(a==='confirm-new')return beginNew(Number(el.dataset.slot),true,el.dataset.cardsOnly==='true');
+ if(a==='confirm-new')return beginNew(Number(el.dataset.slot),true,chosenCardsOnly());
+ if(a==='confirm-restart')return restartRun(chosenCardsOnly());
 
  if(a==='reveal-pack'){openDraftPack(+el.dataset.index,true);return}if(a==='next-pack'){openDraftPack(+el.dataset.index,false);return}
 
