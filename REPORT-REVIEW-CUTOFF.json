@@ -1,9 +1,9 @@
 {
-  "exclusiveAfter": "2026-11-30T01:36:38Z",
+  "exclusiveAfter": "2026-11-30T02:10:34Z",
   "scope": "YGO Rogue Duelist Discord messages, Flag behaviour reports and replay submission timestamps",
   "policy": "Review submissions strictly after this successful release cutoff. Refresh after every published update; older reports may reproduce approved fixes.",
-  "previous": "2026-11-29T00:34:31Z",
-  "release": "edison-v0.2.52",
+  "previous": "2026-11-30T01:36:38Z",
+  "release": "edison-v0.2.53",
   "ucRosterUpdatedAt": "2026-11-21T01:09:37.884999+00:00",
   "note": "Set to the verified stable Edison publication time."
 }
