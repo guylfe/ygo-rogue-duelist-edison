@@ -1,44 +1,199 @@
-# Thronior v0.2.49 review for Edison v0.2.52
+# Review of Thronior v0.2.50
 
-The [published release](https://github.com/Thronior/ygo-rogue-duelist/releases/tag/v0.2.49) names
-v0.2.49, while its tag resolves to `6be1f10cca80f86acbed0fdc8cdcc08d522f267d` with source version 0.2.48.
-The next commit, [the v0.2.49 release source](https://github.com/Thronior/ygo-rogue-duelist/commit/20e0c830baae26555f4763256ce0994e12c22893),
-contains the code corresponding to the release notes. Edison reviewed the tagged changes
-and the [release-source diff](https://github.com/Thronior/ygo-rogue-duelist/compare/6be1f10cca80f86acbed0fdc8cdcc08d522f267d...20e0c830baae26555f4763256ce0994e12c22893).
-The detector retains the actual tag commit as its ancestry baseline. The source commit
-records where the selected imports came from.
+[Upstream release](https://github.com/Thronior/ygo-rogue-duelist/releases/tag/v0.2.50)
 
-| Release feature | Edison disposition |
-| --- | --- |
-| One Activate action and a list of live effects | Integrated for card activations and same-card chains. The chooser preserves the original engine response for each option. It supports randomized and granted effects. Equipped Unions also handle Edison's older card text. |
-| Several Special Summon procedures | Integrated where the engine offers multiple procedures for a card. The prompt explains each procedure and source. |
-| Endless Mode | Adopted the title and button wording for the existing post-campaign path. Edison's champion duel and loop rules stay in effect. |
-| Stacked Options and Log | Integrated direct access at the corner of the duel. |
-| Dueling Engine deck access | Integrated read-only access from the route and shop. The Deck Assembler variant retains its editable view. |
-| Notch Space | Integrated in Display and saved locally. Existing saves start with safe-area spacing enabled. |
-| Attribute Transplant relic names | Integrated with existing relic IDs. |
-| LEVEL UP | The starting-hand grant already worked in Edison solo by including the card in the prepared deck. Integrated the fallback for eligible duels that lack a copy. |
-| Locked relic purchases | Integrated lock removal on purchase, including consumable pickers. |
-| Glass Shard | Integrated Shadow Relic classification in Collection and device statistics. Its existing split effect text is retained. |
-| Plant Food Chain and hidden chain timing | Integrated the battle timing rule and recovery for a hidden window left pending in solo play. |
-| Vagabond and Ethan Shark Tier 1 | Deferred. Their upstream tier placement does not map to Edison's curated act and returning-opponent schedules. Both require an act assignment and deck legality review. |
-| Tag saves, Tag progress bar, cloud uploads and Shadow Betting | Deferred. Tag and cloud services are disabled in Edison. Shadow Betting also depends on a mode and runtime integration absent from Edison. |
-| Free Duels relic inspection | Deferred with Free Duels, which is absent from Edison. |
-| New fusions and relic weights | Deferred. The fusion recipes, Lua effects, and weights are coupled to relics and stock generation outside Edison's current rule set. |
-| Randomized card translation and artwork text | Deferred. The translation corpus and rendering rely on upstream randomizer and generator changes. Edison uses its own existing randomizer. |
-| Opponent relic previews | Deferred. Upstream refreshes a guaranteed shop-relic flow absent from Edison's route rewards. |
-| CPU strategy and mobile celebration fixes | Deferred. The upstream CPU changes depend on different engine tracking and card policies. The celebration change depends on the upstream duel animation layout. |
-| Earlier tagged search, deck policy and storage groups | No blanket patch. Edison already carries the v0.2.41 translated search and quota-recovery work. Later tagged diffs include different deck eligibility, search and web storage recovery behavior, which were outside this v0.2.49 feature import. |
+Compared v0.2.49 with upstream commit `91dfd57cba1ffb46f4eec90482362e214179f358`. The candidate retains Edison’s campaign, roster, saves, app identity, and release process.
 
-## Booster regressions
+## Compatible candidates
 
-The v0.2.47 candidate requested generic odds for a personal purchase. A seeded
-Act I shop for Zane Truesdale drew Cyberdark Keel (3019642), a curated early
-exception absent from the generic pack. The test now calls the same mobile
-preview action as the shop and checks that the exception remains personal.
+None.
 
-The v0.2.48 candidate already passed the preview assertion. It then expected
-47 signature boosters, the old roster. The test now names the 70 supported
-duelist IDs and independently checks the three special loadouts. It exercises
-210 act-specific shops, validates the preview identity and positive odds for
-every sampled pull, and retains the era and saved-shop assertions.
+## Patch conflicts
+
+- `android/web/deck_policy.js`
+- `android/web/i18n.js`
+
+## Deferred for review
+
+- `REPORT-REVIEW-CUTOFF.json`
+- `VERSION`
+- `achievement_model.py`
+- `android/mobile_backend.py`
+- `android/test_animal_march_deck_nov29.mjs`
+- `android/test_cloud_every_duel_nov29.mjs`
+- `android/test_discord_nov29b.mjs`
+- `android/test_discord_nov29c.mjs`
+- `android/test_effect_chooser_nov29.mjs`
+- `android/test_ethan_shark_t1_nov29.mjs`
+- `android/test_flags_nov29b.mjs`
+- `android/test_flags_nov29c.mjs`
+- `android/test_fused_relics_nov29.mjs`
+- `android/test_glass_shard_nov29.mjs`
+- `android/test_idle_bets.mjs`
+- `android/test_idle_bets_cloud.mjs`
+- `android/test_idle_bets_feedback.mjs`
+- `android/test_idle_bets_notes.mjs`
+- `android/test_idle_bets_play.mjs`
+- `android/test_level_up_relic_nov29.mjs`
+- `android/test_shared_card_policy.mjs`
+- `android/test_tag_save_slots_nov29.mjs`
+- `android/test_ui_nov28.mjs`
+- `android/test_vagabond_deck_nov29.mjs`
+- `android/web/cheat-mode.js`
+- `android/web/collector-ui.js`
+- `android/web/cpu-combos.js`
+- `android/web/device-backup.js`
+- `android/web/display-options.js`
+- `android/web/duel-presentation.js`
+- `android/web/duel.js`
+- `android/web/effect-chooser.js`
+- `android/web/feedback-ui.js`
+- `android/web/hand-drag.js`
+- `android/web/i18n/de.json`
+- `android/web/i18n/es.json`
+- `android/web/i18n/fr.json`
+- `android/web/i18n/it.json`
+- `android/web/i18n/ja.json`
+- `android/web/i18n/ko.json`
+- `android/web/i18n/pt.json`
+- `android/web/i18n/random/de.json`
+- `android/web/i18n/random/es.json`
+- `android/web/i18n/random/fr.json`
+- `android/web/i18n/random/it.json`
+- `android/web/i18n/random/ja.json`
+- `android/web/i18n/random/ko.json`
+- `android/web/i18n/random/pt.json`
+- `android/web/i18n/random/zh.json`
+- `android/web/i18n/zh.json`
+- `android/web/idle-bets-cloud.js`
+- `android/web/idle-bets-model.js`
+- `android/web/idle-bets-notes.js`
+- `android/web/idle-bets-notes.json`
+- `android/web/idle-bets-play.js`
+- `android/web/idle-bets-sim.js`
+- `android/web/idle-bets.css`
+- `android/web/idle-bets.js`
+- `android/web/mobile.css`
+- `android/web/mobile.js`
+- `android/web/official-build.js`
+- `android/web/patch-notes/0.2.49/de.html`
+- `android/web/patch-notes/0.2.49/en.html`
+- `android/web/patch-notes/0.2.49/es.html`
+- `android/web/patch-notes/0.2.49/fr.html`
+- `android/web/patch-notes/0.2.49/it.html`
+- `android/web/patch-notes/0.2.49/ja.html`
+- `android/web/patch-notes/0.2.49/ko.html`
+- `android/web/patch-notes/0.2.49/pt.html`
+- `android/web/patch-notes/0.2.49/zh.html`
+- `android/web/patch-notes/index.json`
+- `android/web/random-cards.js`
+- `android/web/random-text.js`
+- `android/web/randomized-card-art.js`
+- `android/web/relic-collection.js`
+- `android/web/replay-version.js`
+- `android/web/run-card.js`
+- `android/web/run-progress.js`
+- `android/web/sandbox-setup.js`
+- `android/web/smart_policy.js`
+- `android/web/startup-assets.json`
+- `android/web/survey-results.json`
+- `android/web/tag-session.js`
+- `android/web/tag-ui.js`
+- `android/web/ui-art.js`
+- `approved_relics.py`
+- `archetype_relics.py`
+- `artifact_effects.py`
+- `artifact_expansion.py`
+- `assets/character-backgrounds/44.jpg`
+- `assets/opponents/the-vagabond.png`
+- `assets/relics/10012614.jpg`
+- `assets/relics/18891691.jpg`
+- `assets/relics/19613556.jpg`
+- `assets/relics/22056710.jpg`
+- `assets/relics/23424603.jpg`
+- `assets/relics/3643300.jpg`
+- `assets/relics/45311864.jpg`
+- `assets/relics/54752875.jpg`
+- `assets/relics/67284908.jpg`
+- `assets/relics/71544954.jpg`
+- `assets/relics/Grimoire of Greed.png`
+- `campaign_expansion.py`
+- `collector.py`
+- `data/decks/ethan-shark-tier-1.ydk`
+- `data/decks/index.json`
+- `data/decks/the-vagabond-tier-1.ydk`
+- `data/fallen-collectors.json`
+- `data/i18n/catalog.json`
+- `data/i18n/random/de.json`
+- `data/i18n/random/es.json`
+- `data/i18n/random/fr.json`
+- `data/i18n/random/it.json`
+- `data/i18n/random/ja.json`
+- `data/i18n/random/ko.json`
+- `data/i18n/random/pt.json`
+- `data/i18n/random/units.json`
+- `data/i18n/random/zh.json`
+- `data/i18n/ui/de.json`
+- `data/i18n/ui/es.json`
+- `data/i18n/ui/fr.json`
+- `data/i18n/ui/it.json`
+- `data/i18n/ui/ja.json`
+- `data/i18n/ui/ko.json`
+- `data/i18n/ui/pt.json`
+- `data/i18n/ui/zh.json`
+- `data/patch-notes/0.2.49/de.html`
+- `data/patch-notes/0.2.49/en.html`
+- `data/patch-notes/0.2.49/es.html`
+- `data/patch-notes/0.2.49/fr.html`
+- `data/patch-notes/0.2.49/it.html`
+- `data/patch-notes/0.2.49/ja.html`
+- `data/patch-notes/0.2.49/ko.html`
+- `data/patch-notes/0.2.49/pt.html`
+- `data/patch-notes/0.2.49/zh.html`
+- `data/randomizer-templates.json`
+- `data/randomizer-wording.json`
+- `data/relic-custom-art.json`
+- `data/tier-exclusive-opponents.json`
+- `data/tuning.json`
+- `debug_codes.py`
+- `docs/release-notes/patchnotes-0.2.49-de.png`
+- `docs/release-notes/patchnotes-0.2.49-es.png`
+- `docs/release-notes/patchnotes-0.2.49-fr.png`
+- `docs/release-notes/patchnotes-0.2.49-it.png`
+- `docs/release-notes/patchnotes-0.2.49-ja.png`
+- `docs/release-notes/patchnotes-0.2.49-ko.png`
+- `docs/release-notes/patchnotes-0.2.49-pt.png`
+- `docs/release-notes/patchnotes-0.2.49-zh.png`
+- `docs/release-notes/patchnotes-0.2.49.png`
+- `docs/release-notes/release-0.2.49.md`
+- `randomizer.py`
+- `relic_affinity.py`
+- `relic_fusions.py`
+- `shop_rewards.py`
+- `storage.py`
+- `tag_campaign.py`
+- `tools/build_android.py`
+- `tools/i18n/add_nov29_fused_relic_terms.py`
+- `tools/i18n/add_nov29_randomizer_terms.py`
+- `tools/i18n/add_nov29b_cheat_collector_terms.py`
+- `tools/i18n/add_nov29b_discord_terms.py`
+- `tools/i18n/add_nov29b_effect_chooser_terms.py`
+- `tools/i18n/add_nov29b_endless_terms.py`
+- `tools/i18n/add_nov29b_shadow_betting_terms.py`
+- `tools/i18n/add_nov29b_vagabond_terms.py`
+- `tools/i18n/add_nov29c_tag_save_slots_terms.py`
+- `tools/i18n/add_nov29c_ui_terms.py`
+- `tools/i18n/build_bundles.py`
+- `tools/i18n/random_corpus.py`
+- `tools/i18n/random_units.mjs`
+- `tools/shadow_betting_notes.py`
+- `tools/test_cheat_collector_nov29.py`
+- `tools/test_discord_nov29b.py`
+- `tools/test_discord_nov29c.py`
+- `tools/test_fused_relics_nov29.py`
+- `tools/test_i18n_random_cards_nov29.mjs`
+- `tools/test_i18n_random_text.mjs`
+- `tools/test_new_opponents_nov29b.py`
+- `tools/test_randomizer_texts.py`
+- `tools/test_shop_relic_weights_nov29.py`
+- `tools/test_tag_save_slots.py`
