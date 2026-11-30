@@ -2,8 +2,8 @@
 def install(artifact):
  from approved_relics import install as approved_install
  approved_install(artifact)
- for attr,name,art in [('LIGHT','Light Surgery','Luminous Spark'),('DARK','Dark Surgery','Mystic Plasma Zone'),('FIRE','Fire Surgery','Molten Destruction'),('WATER','Water Surgery','Umi'),('WIND','Wind Surgery','Rising Air Current'),('EARTH','Earth Surgery','Gaia Power')]:
-  artifact('attribute_'+attr.lower(),name,90,f'Your monsters in your hand, Deck, GY and on the field become {attr}. With other Surgery relics, they have all of those Attributes.',art,'attribute',0,'offense',attr)
+ for attr,name,art in [('LIGHT','Light Transplant','Luminous Spark'),('DARK','Dark Transplant','Mystic Plasma Zone'),('FIRE','Fire Transplant','Molten Destruction'),('WATER','Water Transplant','Umi'),('WIND','Wind Transplant','Rising Air Current'),('EARTH','Earth Transplant','Gaia Power')]:
+  artifact('attribute_'+attr.lower(),name,90,f'Your monsters in your hand, Deck, GY and on the field become {attr}. With other Transplant relics, they have all of those Attributes.',art,'attribute',0,'offense',attr)
  artifact('arcane_resonance','Arcane Resonance',130,'Monsters you control gain 100 ATK for each face-up Spell/Trap on the field.','Mage Power','backrow_atk',100,'offense')
  artifact('waning_star','Waning Star',95,'Once per turn, at the start of your Standby Phase, reduce the Level of 1 random Level 2 or higher monster in your hand by 1 until the end of this turn.','Cost Down','hand_level',1,'draw')
  artifact('third_gate','The Third Gate',100,'Count non-Token cards from either player that would be sent to the GY. Banish every third card instead. The count resets at the start of each Duel.','Banisher of the Light','third_banish',3,'offense')

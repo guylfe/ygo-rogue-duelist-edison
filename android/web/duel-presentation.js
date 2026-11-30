@@ -25,7 +25,7 @@ export function chainWindowAllowed(m,mode,activeChain=[],context={}){
  // Juragedo's field effect (Tribute it: another monster gains 1000 ATK) is legal in almost every window too (Discord
  // 2026-11-15: it asked at every step); it matters in the same battle windows.
  // Blast with Chain (+500 ATK equip; its "if destroyed" text matched every window, Discord 2026-11-16) belongs here too.
- const battleBoost=new Set(['Limiter Removal','Juragedo','Blast with Chain']);
+ const battleBoost=new Set(['Limiter Removal','Juragedo','Blast with Chain','Plant Food Chain']);
  if(mode==='sometimes'&&selects.length&&selects.every(choice=>battleBoost.has(context.card?.(choice.code)?.name)))return !!((Number(m?.hint_timing||0)|Number(m?.hint_timing_other||0))&(Timing.ATTACK|Timing.DAMAGE_STEP))||activeChain.length>0;
  // A Feint Plan only asks during the opponent's Battle Phase (user request 2026-11-04). Phase bits 0x08-0x80 are the
  // Battle Phase's steps, from its start to its end.

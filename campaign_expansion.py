@@ -1141,6 +1141,8 @@ def install(g):
   run['pool']+=obtained;run['purchased']+=len(obtained);payment.pay(run,item['price'],'this item');item['sold']=True
   if ar.has(run,'cursed_cursed_restock') and not item.get('greed'):run['restock_bought']=True
   if item.get('greed'):run['greed_relic_taken']=ar.encounter_key(run)
+  if item['kind']=='artifact' and item['id'] in (run.get('relic_locks') or []):
+   run['relic_locks']=[key for key in run['relic_locks'] if key!=item['id']]
   if item['kind']=='pack' and (amount(run,'pack_refund') or ar.has(run,'cursed_cursed_refund')):
    refund=min(item['price']-1,amount(run,'pack_refund')+20*ar.copies(run,'cursed_cursed_refund'));run['gold']+=refund;stats=run.setdefault('stats',{});stats['coins_earned']=stats.get('coins_earned',0)+refund
   update_profile(run);save(run);return obtained

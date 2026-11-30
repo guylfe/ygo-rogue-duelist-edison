@@ -1,13 +1,18 @@
 {
-  "lastIncorporatedTag": "v0.2.41",
-  "lastIncorporatedCommit": "9b8378d051e6a2e3c948a7b0c9a33ec58ff8069f",
-  "previousTag": "v0.2.40",
+  "lastIncorporatedTag": "v0.2.49",
+  "lastIncorporatedCommit": "6be1f10cca80f86acbed0fdc8cdcc08d522f267d",
+  "previousTag": "v0.2.41",
+  "reviewedReleaseSourceCommit": "20e0c830baae26555f4763256ce0994e12c22893",
   "appliedPaths": [
-    "android/test_translated_search.mjs",
-    "android/web/card-search.js",
-    "android/web/deck_policy.js",
-    "android/web/i18n.js",
-    "tools/pwa/pwa-storage.js",
-    "tools/pwa/test_storage_quota.mjs"
+    "android/web/display-options.js",
+    "android/web/duel-presentation.js",
+    "android/web/effect-chooser.js",
+    "android/web/mobile.css",
+    "android/web/mobile.js",
+    "android/web/relic-collection.js",
+    "artifact_effects.py",
+    "artifact_expansion.py",
+    "campaign_expansion.py",
+    "storage.py"
   ]
 }

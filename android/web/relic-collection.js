@@ -11,7 +11,8 @@ export function relicEffectGroup(id,text){
 }
 // Collection › Relics groups (2026-11-17): normal, then fused (every fusion, cursed pieces included), then cursed.
 export const relicKinds=['Normal Relics','Fused Relics','Shadow Relics'];
-export function sortRelicCollection(rows,artifacts,fused=[]){
- const fusedIds=new Set(fused),kind=id=>fusedIds.has(id)?'Fused Relics':id.startsWith('cursed_')?'Shadow Relics':'Normal Relics';
+export const isShadowRelic=(id,info)=>id==='glass_shard'||String(id).startsWith('cursed_')||!!info?.[id]?.parts?.length;
+export function sortRelicCollection(rows,artifacts,fused=[],info={}){
+ const fusedIds=new Set(fused),kind=id=>fusedIds.has(id)?'Fused Relics':isShadowRelic(id,info)?'Shadow Relics':'Normal Relics';
  return rows.map(row=>({...row,relicKind:kind(row.id),effectGroup:relicEffectGroup(row.id,artifacts[row.id][2])})).sort((a,b)=>relicKinds.indexOf(a.relicKind)-relicKinds.indexOf(b.relicKind)||relicEffectGroups.indexOf(a.effectGroup)-relicEffectGroups.indexOf(b.effectGroup)||a.name.localeCompare(b.name));
 }

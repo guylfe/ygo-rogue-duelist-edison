@@ -101,8 +101,9 @@ addEventListener('resize',()=>{if(uiAuto)applyUiScale(0)});
 export const DECK_COLUMNS_MIN=3,DECK_COLUMNS_MAX=20;
 // '' is the default look; storage.py keeps the same list.
 export const DUEL_THEMES=[['','Default'],['duel-disk','Duel Disk'],['shadow-realm','Shadow Realm'],['clean-tournament','Clean Tournament'],['millennium-stone','Millennium Stone'],['kaiba-hologram','Kaiba Hologram'],['pixel-art','Pixel Art']];
-export function applyDisplayOptions({reduceMotion:reduce=false,textSize=100,uiScale=0,deckColumns=0,deckSplit=false,duelTheme='',fpsCap=120}={}){
+export function applyDisplayOptions({reduceMotion:reduce=false,textSize=100,uiScale=0,deckColumns=0,deckSplit=false,duelTheme='',fpsCap=120,notchSpace=true}={}){
  globalThis.frameCap?.set(fpsCap);
+ document.documentElement.classList.toggle('no-notch-space',notchSpace===false);
  if(reduce!==reduceMotion){reduceMotion=reduce;applyReducedCSS()}
  const html=document.documentElement;
  html.classList.toggle('text-scaled',textSize!==100);html.style.setProperty('--text-scale',textSize/100);scaleText(textSize!==100);

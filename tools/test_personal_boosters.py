@@ -1,5 +1,6 @@
 """Personal, opponent and marked boosters through the real solo shop and save path."""
 from copy import deepcopy
+import json
 from pathlib import Path
 import random
 import sys
@@ -7,14 +8,27 @@ import tempfile
 from unittest.mock import patch
 
 ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT))
+sys.path[:0] = [str(ROOT), str(ROOT / "android")]
 import campaign as game
 import campaign_acts as acts
 import content
+import mobile_backend
 import random_cards
 import shop_rewards
 import storage
 from pack_odds import inspect_pack
+
+
+# The playable roster has 33 original signature boosters and 37 GX/5D's
+# signature boosters. Ryou Bakura, Copycat and Dueling Engine are tested below.
+SIGNATURE_DUELISTS = {*range(25), *range(28, 36), *range(98, 135)}
+SPECIAL_LOADOUTS = {36, 37, 38}
+
+
+def shop_preview(run, pack):
+    request = dict(action='pack-inspect', value=dict(id=pack, campaign=True, personal=True))
+    with patch.object(mobile_backend, 'run', run):
+        return json.loads(mobile_backend.dispatch(json.dumps(request)))['result']
 
 
 def pack_items(run):
@@ -36,13 +50,16 @@ with tempfile.TemporaryDirectory() as folder, patch.object(storage, 'ROOT', Path
     profile.update(unlocked=content.PLAYABLE_IDS[:], variants_unlocked=True)
     storage.write(storage.ROOT/'profile.json', profile)
     rng = random.Random(672)
-    signatures = 0
+    assert set(content.PLAYABLE_IDS) == SIGNATURE_DUELISTS | SPECIAL_LOADOUTS
+    signatures = set()
     for character in content.PLAYABLE_IDS:
         char = content.CHARACTERS[character]
         personal = char['pack']
-        if personal not in content.PACK_BY_ID:
+        if character in SPECIAL_LOADOUTS:
+            assert personal not in content.PACK_BY_ID, (character, personal)
             continue
-        signatures += 1
+        assert personal in content.PACK_BY_ID, (character, personal)
+        signatures.add(character)
         start = game.new_run(character, rng, act_campaign=True)
         acts.choose_starter(start, next(iter(start['starter_offer'])))
         for act in (1, 2, 3):
@@ -68,7 +85,7 @@ with tempfile.TemporaryDirectory() as folder, patch.object(storage, 'ROOT', Path
             early = set()
             if act < pack.get('home_act', 1):
                 early = {cid for slot in pack.get('goat_exceptions', {}).values() for cid in slot}
-            preview = inspect_pack(personal, profile, run, personal=True)
+            preview = shop_preview(run, personal)
             assert preview and all(acts.allows(run, row['id']) or row['id'] in early for row in preview)
             slot = next(i for i, p in enumerate(run['shop']) if p['id'] == personal)
             previous_pool = run['pool'][:]
@@ -77,8 +94,16 @@ with tempfile.TemporaryDirectory() as folder, patch.object(storage, 'ROOT', Path
             assert len(pulls) == 9 and len({game.card_identity(cid) for cid in pulls}) == 9
             assert all(acts.allows(run, cid) or cid in early for cid in pulls)
             preview_identities = {game.card_identity(row['id']) for row in preview if row['chance'] > 0}
-            assert {game.card_identity(cid) for cid in pulls} <= preview_identities
-    assert signatures == 47
+            absent = {game.card_identity(cid) for cid in pulls} - preview_identities
+            assert not absent, (character, personal, act, absent)
+    assert signatures == SIGNATURE_DUELISTS
+
+    zane_pack = content.CHARACTERS[100]['pack']
+    keel = game.BY_NAME['Cyberdark Keel']['id']
+    zane = {'character': 100, 'act': 1}
+    assert not acts.allows(zane, keel)
+    assert any(row['id'] == keel and row['chance'] > 0 for row in shop_preview(zane, zane_pack))
+    assert all(row['id'] != keel for row in inspect_pack(zane_pack, profile, zane))
 
     jaden = game.new_run(98, rng, act_campaign=True)
     assert jaden['pack_ids'] == ['DRAFT-JADEN-YUKI'] * 3
@@ -118,7 +143,7 @@ with tempfile.TemporaryDirectory() as folder, patch.object(storage, 'ROOT', Path
         game.reroll_shop(restored, rng)
         assert {p['id'] for p in pack_items(restored)} == {personal, opponent, marked}
 
-    for character in (36, 37, 38):
+    for character in sorted(SPECIAL_LOADOUTS):
         for variant in (0, 1):
             start = game.new_run(character, rng, variant=variant, act_campaign=True)
             if start['stage'] == 'starter':
@@ -165,5 +190,6 @@ with tempfile.TemporaryDirectory() as folder, patch.object(storage, 'ROOT', Path
     assert any(row['id'] == golem and row['chance'] > 0
                for row in inspect_pack('EN-TLM', profile, {'act': 1}))
 
-print('PASS 141 three-act personal shops, marks, rerolls and legal purchases; Jaden saved stock in all acts; '
+print(f'PASS {3*len(SIGNATURE_DUELISTS)} three-act personal shops, preview odds, marks, rerolls and legal purchases; '
+      'Zane’s early Cyberdark Keel preview; Jaden saved stock in all acts; '
       '5D\'s GX editions, special loadouts and GOAT Ancient Gear Golem.')
