@@ -1,18 +1,6 @@
 {
-  "lastIncorporatedTag": "v0.2.49",
-  "lastIncorporatedCommit": "6be1f10cca80f86acbed0fdc8cdcc08d522f267d",
-  "previousTag": "v0.2.41",
-  "reviewedReleaseSourceCommit": "20e0c830baae26555f4763256ce0994e12c22893",
-  "appliedPaths": [
-    "android/web/display-options.js",
-    "android/web/duel-presentation.js",
-    "android/web/effect-chooser.js",
-    "android/web/mobile.css",
-    "android/web/mobile.js",
-    "android/web/relic-collection.js",
-    "artifact_effects.py",
-    "artifact_expansion.py",
-    "campaign_expansion.py",
-    "storage.py"
-  ]
+  "lastIncorporatedTag": "v0.2.56",
+  "lastIncorporatedCommit": "6a9e78deb7854f933b3d6e196cbb1433bad3de21",
+  "previousTag": "v0.2.49",
+  "appliedPaths": []
 }
