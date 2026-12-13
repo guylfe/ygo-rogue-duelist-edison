@@ -1,8 +1,8 @@
 // A full browser storage (Discord, yagura99, 2026-11-21): saving first frees the re-downloadable card-picture caches,
 // mildest first, and retries quietly; the "could not be saved" window only shows when that is not enough.
-import assert from 'node:assert/strict';import fs from 'node:fs';import os from 'node:os';import path from 'node:path';import {pathToFileURL,fileURLToPath} from 'node:url';
+import assert from 'node:assert/strict';import fs from 'node:fs';import os from 'node:os';import path from 'node:path';import {pathToFileURL,fileURLToPath} from 'node:url';import {ownTempDir} from '../temp_folders.mjs';
 const here=path.dirname(fileURLToPath(import.meta.url));
-const copy=path.join(fs.mkdtempSync(path.join(os.tmpdir(),'pwa-storage-')),'pwa-storage.mjs');
+const copy=path.join(ownTempDir('pwa-storage-'),'pwa-storage.mjs');
 fs.copyFileSync(path.join(here,'pwa-storage.js'),copy);
 const {webStorage}=await import(pathToFileURL(copy).href);
 
